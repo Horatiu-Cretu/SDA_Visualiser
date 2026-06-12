@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)",
+      "PowerShell(\\(Get-Item lectii-sda.html\\).Length; \\(Get-Content lectii-sda.html -TotalCount 60\\) -join \"`n\")",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #0b0f17;
+  color: #e2e8f0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Monaco: evidențierea liniei curente în execuție */
+.exec-line-highlight {
+  background: rgba(59, 130, 246, 0.22);
+  border-left: 3px solid #3b82f6;
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #0b0f17; }
+::-webkit-scrollbar-thumb { background: #2b3a55; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #3b4f73; }
+
+.theory-content h3 { font-size: 1.05rem; font-weight: 700; color: #93c5fd; margin: 1rem 0 0.4rem; }
+.theory-content p { margin: 0.45rem 0; line-height: 1.65; color: #cbd5e1; font-size: 0.88rem; }
+.theory-content code {
+  background: #1e293b; color: #7dd3fc; padding: 0.1rem 0.35rem;
+  border-radius: 4px; font-size: 0.82em; font-family: Consolas, monospace;
+}
+.theory-content ul { margin: 0.4rem 0 0.4rem 1.2rem; }
+.theory-content li { margin: 0.25rem 0; line-height: 1.55; color: #cbd5e1; font-size: 0.88rem; list-style: disc; }
+.theory-content .hint {
+  background: #172554; border: 1px solid #1e40af; border-radius: 8px;
+  padding: 0.6rem 0.8rem; margin: 0.6rem 0; font-size: 0.84rem; color: #bfdbfe;
+}
+.theory-content .warn {
+  background: #2d1b0e; border: 1px solid #92400e; border-radius: 8px;
+  padding: 0.6rem 0.8rem; margin: 0.6rem 0; font-size: 0.84rem; color: #fcd34d;
+}

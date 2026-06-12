@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Lectii — Structuri de Date si Algoritmi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #1e3a5f, #0f2744); padding: 2rem 2.5rem; border-bottom: 1px solid #1e3a5f; }
+  header h1 { font-size: 1.6rem; font-weight: 700; color: #60a5fa; letter-spacing: -0.5px; }
+  header p { color: #94a3b8; margin-top: 0.4rem; font-size: 0.9rem; }
+
+  .progress-bar-wrap { background: #1e293b; padding: 1rem 2.5rem; display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #1e3a5f; }
+  .progress-label { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+  .progress-track { flex: 1; height: 6px; background: #1e3a5f; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .progress-pct { font-size: 0.8rem; color: #60a5fa; font-weight: 600; white-space: nowrap; }
+
+  .layout { display: flex; height: calc(100vh - 140px); }
+
+  /* Sidebar */
+  .sidebar { width: 280px; min-width: 280px; background: #111827; border-right: 1px solid #1e293b; overflow-y: auto; padding: 1rem 0; }
+  .sidebar-section { margin-bottom: 0.25rem; }
+  .sidebar-group-label { font-size: 0.68rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; padding: 0.6rem 1.2rem 0.3rem; }
+  .lesson-btn { width: 100%; text-align: left; background: none; border: none; padding: 0.55rem 1.2rem 0.55rem 1.5rem; cursor: pointer; color: #94a3b8; font-size: 0.82rem; display: flex; align-items: center; gap: 0.6rem; transition: all 0.15s; border-left: 3px solid transparent; }
+  .lesson-btn:hover { background: #1e293b; color: #e2e8f0; }
+  .lesson-btn.active { background: #1e3a5f; color: #60a5fa; border-left-color: #3b82f6; font-weight: 600; }
+  .lesson-btn.done { color: #22c55e; }
+  .lesson-btn .check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #334155; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .lesson-btn.done .check { background: #22c55e; border-color: #22c55e; color: #0f1117; }
+  .lesson-btn.active .check { border-color: #3b82f6; }
+
+  /* Main content */
+  .main { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; }
+
+  .lesson-card { display: none; }
+  .lesson-card.active { display: block; }
+
+  .lesson-header { margin-bottom: 1.5rem; }
+  .lesson-meta { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+  .badge { font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-concept { background: #1e3a5f; color: #60a5fa; }
+  .badge-code { background: #1c2e1c; color: #4ade80; }
+  .badge-practice { background: #2d1b4e; color: #c084fc; }
+  .badge-duration { background: #1e293b; color: #94a3b8; }
+  .lesson-title { font-size: 1.5rem; font-weight: 700; color: #f1f5f9; }
+  .lesson-subtitle { color: #64748b; font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* Sections */
+  .section { background: #1e293b; border-radius: 10px; padding: 1.4rem; margin-bottom: 1.2rem; border: 1px solid #334155; }
+  .section-header { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+  .section-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .icon-concept { background: #1e3a5f; }
+  .icon-analogy { background: #2d1b4e; }
+  .icon-code { background: #1c2e1c; }
+  .icon-exercise { background: #2d1f0e; }
+  .icon-quiz { background: #1e2d2d; }
+  .section-title { font-size: 0.9rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .concept-list { list-style: none; }
+  .concept-list li { padding: 0.5rem 0; border-bottom: 1px solid #334155; font-size: 0.88rem; color: #94a3b8; display: flex; align-items: flex-start; gap: 0.5rem; }
+  .concept-list li:last-child { border-bottom: none; }
+  .concept-list li::before { content: '->'; color: #3b82f6; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  .concept-list strong { color: #e2e8f0; }
+
+  .analogy-box { background: #1a1442; border-left: 3px solid #8b5cf6; padding: 0.8rem 1rem; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #c4b5fd; line-height: 1.6; }
+  .analogy-box strong { color: #a78bfa; }
+
+  pre { background: #0f172a; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.6; border: 1px solid #1e3a5f; }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; }
+  .code-label { font-size: 0.72rem; color: #4ade80; font-weight: 600; margin-bottom: 0.4rem; }
+
+  .exercise-list { list-style: none; counter-reset: ex; }
+  .exercise-list li { counter-increment: ex; padding: 0.7rem 0.7rem 0.7rem 0; border-bottom: 1px solid #334155; font-size: 0.87rem; color: #94a3b8; display: flex; gap: 0.8rem; align-items: flex-start; }
+  .exercise-list li:last-child { border-bottom: none; }
+  .ex-num { background: #2d1f0e; color: #fb923c; font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; flex-shrink: 0; }
+  .exercise-list li strong { color: #e2e8f0; display: block; }
+  .exercise-list li span { display: block; margin-top: 0.2rem; font-size: 0.82rem; }
+
+  .quiz-container { display: flex; flex-direction: column; gap: 0.7rem; }
+  .quiz-q { font-size: 0.9rem; color: #e2e8f0; margin-bottom: 0.5rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.4rem; }
+  .quiz-opt { background: #0f172a; border: 1.5px solid #334155; border-radius: 6px; padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.83rem; color: #94a3b8; transition: all 0.15s; text-align: left; }
+  .quiz-opt:hover { border-color: #3b82f6; color: #e2e8f0; }
+  .quiz-opt.correct { background: #14532d; border-color: #22c55e; color: #4ade80; }
+  .quiz-opt.wrong { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+  .quiz-feedback { font-size: 0.82rem; padding: 0.6rem; border-radius: 6px; margin-top: 0.4rem; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #14532d; color: #4ade80; border: 1px solid #22c55e; }
+  .quiz-feedback.nok { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+
+  /* Navigation */
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid #1e293b; }
+  .nav-btn { background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.15s; display: flex; align-items: center; gap: 0.4rem; }
+  .nav-btn:hover { background: #334155; color: #e2e8f0; }
+  .nav-btn.primary { background: #1e3a5f; border-color: #3b82f6; color: #60a5fa; }
+  .nav-btn.primary:hover { background: #2563eb; color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .mark-done-btn { background: none; border: 1.5px solid #22c55e; color: #22c55e; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.83rem; font-weight: 600; transition: all 0.15s; }
+  .mark-done-btn:hover { background: #14532d; }
+  .mark-done-btn.marked { background: #14532d; }
+
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Structuri de Date &amp; Algoritmi &mdash; Plan de Lectii Interactive</h1>
+  <p>12 lectii &bull; Concept &rarr; Cod &rarr; Exercitii &bull; Bazat pe laboratoarele din curs</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Progres general</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0 / 12 lectii</span>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">I. Liste</div>
+      <button class="lesson-btn active" onclick="go(0)"><span class="check" id="chk0"></span>1. Liste Simplu Inlantuite</button>
+      <button class="lesson-btn" onclick="go(1)"><span class="check" id="chk1"></span>2. Stive &amp; Cozi</button>
+      <button class="lesson-btn" onclick="go(2)"><span class="check" id="chk2"></span>3. Liste Circulare</button>
+      <button class="lesson-btn" onclick="go(3)"><span class="check" id="chk3"></span>4. Liste Dublu Inlantuite</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">II. Arbori</div>
+      <button class="lesson-btn" onclick="go(4)"><span class="check" id="chk4"></span>5. Arbori &mdash; Concepte</button>
+      <button class="lesson-btn" onclick="go(5)"><span class="check" id="chk5"></span>6. Arbori Binari de Cautare</button>
+      <button class="lesson-btn" onclick="go(6)"><span class="check" id="chk6"></span>7. Traversari BST</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">III. Grafuri</div>
+      <button class="lesson-btn" onclick="go(7)"><span class="check" id="chk7"></span>8. Reprezentare Grafuri</button>
+      <button class="lesson-btn" onclick="go(8)"><span class="check" id="chk8"></span>9. BFS &amp; DFS</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">IV. Tabele &amp; Algoritmi</div>
+      <button class="lesson-btn" onclick="go(9)"><span class="check" id="chk9"></span>10. Tabele de Dispersie</button>
+      <button class="lesson-btn" onclick="go(10)"><span class="check" id="chk10"></span>11. Divide et Impera &amp; Greedy</button>
+      <button class="lesson-btn" onclick="go(11)"><span class="check" id="chk11"></span>12. Algoritmi de Sortare</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- LECTIA 1 -->
+    <div class="lesson-card active" id="lesson-0">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-practice">Exercitii</span>
+          <span class="badge badge-duration">~60 min</span>
+        </div>
+        <div class="lesson-title">1. Liste Simplu Inlantuite</div>
+        <div class="lesson-subtitle">Structura de baza a datelor dinamice &mdash; noduri legate prin pointeri</div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Ce trebuie inteles</div></div>
+        <ul class="concept-list">
+          <li><strong>Ce e o lista?</strong> O colectie ordonata de noduri, fiecare stiind doar unde e urmatorul</li>
+          <li><strong>Nod = date + pointer</strong> &mdash; <code>cheie</code> (informatia) + <code>*urm</code> (adresa urmatorului)</li>
+          <li><strong>prim si ultim</strong> &mdash; singurii pointeri "externi"; fara ei lista e pierduta</li>
+          <li><strong>Alocare dinamica (heap)</strong> &mdash; nodurile se creeaza cu <code>malloc()</code>, nu exista inainte de executie</li>
+          <li><strong>Operatii de baza:</strong> creare, cautare, inserare (4 pozitii), stergere</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie vizuala</div></div>
+        <div class="analogy-box">
+          Imagineaza-ti o <strong>vanatoare de comori</strong>: primul bilet iti da locul celui de-al doilea, al doilea iti da locul celui de-al treilea, si asa mai departe. Daca pierzi primul bilet (<code>prim = NULL</code>), ai pierdut toata lista. Daca vrei sa inserezi un indiciu nou intre 2 si 3, schimbi ce scrie pe biletelul 2 sa arate spre cel nou, iar cel nou arata spre 3.
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Structura nodului + creare</div></div>
+        <div class="code-label">C &mdash; structura de baza</div>
+        <pre><code>typedef struct tip_nod {
+    int cheie;           // datele nodului
+    struct tip_nod *urm; // pointer spre urmatorul
+} TIP_NOD;
+
+TIP_NOD *prim = NULL, *ultim = NULL; // lista vida
+
+// Creare nod nou si adaugare la sfarsit:
+TIP_NOD *p = (TIP_NOD*) malloc(sizeof(TIP_NOD));
+p->cheie = 42;
+p->urm = NULL;
+
+if (ultim != NULL) ultim->urm = p;
+else prim = p;     // primul nod din lista
+ultim = p;</code></pre>
+        <div class="code-label" style="margin-top:1rem;">C &mdash; cautare dupa cheie</div>
+        <pre><code>TIP_NOD* cauta(int key) {
+    TIP_NOD *p = prim;
+    while (p != NULL) {
+        if (p->cheie == key) return p; // gasit!
+        p = p->urm;
+    }
+    return NULL; // negasit
+}</code></pre>
+        <div class="code-label" style="margin-top:1rem;">C &mdash; inserare inainte de un nod cu cheie "key"</div>
+        <pre><code>// q1 = nodul anterior, q = nodul cu cheia cautata
+TIP_NOD *q1 = NULL, *q = prim;
+while (q != NULL) {
+    if (q->cheie == key) break;
+    q1 = q; q = q->urm;
+}
+if (q != NULL) {
+    if (q == prim) { p->urm = prim; prim = p; }
+    else           { q1->urm = p; p->urm = q; }
+}</code></pre>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-exercise">*</div><div class="section-title">Exercitii din laborator</div></div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">3.3</span><div><strong>Cuvinte distincte</strong><span>Citesti cuvinte de la tastatura si construiesti o lista sortata alfabetic cu fiecare cuvant distinct + frecventa lui. Hint: la inserare, cauta locul potrivit; daca cuvantul exista, incrementeaza frecventa.</span></div></li>
+          <li><span class="ex-num">3.1</span><div><strong>Structura LISTA cu metadate</strong><span>Implementeaza o structura care tine si lungimea listei + pointer <code>curent</code>. Adauga functiile <code>init()</code>, <code>insert()</code>, <code>delete()</code>, <code>print()</code>.</span></div></li>
+          <li><span class="ex-num">Bonus</span><div><strong>Inversare lista</strong><span>Fara tablou ajutator, parcurge lista o singura data si inverseaza directia tuturor pointerilor. Ce se intampla cu <code>prim</code> si <code>ultim</code>?</span></div></li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz0">
+          <div class="quiz-q">Ce se intampla daca stergem nodul referit de <code>prim</code> fara sa actualizam <code>prim</code>?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz0')">Nu se intampla nimic, lista merge mai departe</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz0')">Pierdem accesul la restul listei &mdash; memory leak + comportament nedefinit</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz0')">Se sterge automat tot din memorie</button>
+          </div>
+          <div class="quiz-feedback" id="quiz0-fb"></div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="nav-btn" disabled>&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-0" onclick="markDone(0)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(1)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 2 -->
+    <div class="lesson-card" id="lesson-1">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-practice">Exercitii</span>
+          <span class="badge badge-duration">~45 min</span>
+        </div>
+        <div class="lesson-title">2. Stive &amp; Cozi</div>
+        <div class="lesson-subtitle">Liste simplu inlantuite cu acces restrictionat &mdash; LIFO si FIFO</div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Ce trebuie inteles</div></div>
+        <ul class="concept-list">
+          <li><strong>Stiva (Stack) = LIFO</strong> &mdash; Last In, First Out. Accesul se face doar pe la un capat (varf)</li>
+          <li><strong>PUSH</strong> = inserare inaintea primului nod (cap de lista)</li>
+          <li><strong>POP</strong> = stergerea primului nod (capul listei)</li>
+          <li><strong>Coada (Queue) = FIFO</strong> &mdash; First In, First Out. Intrare la coada, iesire de la cap</li>
+          <li><strong>Enqueue</strong> = inserare dupa ultimul nod; <strong>Dequeue</strong> = stergerea primului nod</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogii</div></div>
+        <div class="analogy-box">
+          <strong>Stiva</strong> = un teanc de farfurii: pui farfuria noua deasupra, iei tot de deasupra. Nu poti ajunge la cea de jos fara sa le muti pe toate.<br><br>
+          <strong>Coada</strong> = o coada la casa: primul venit, primul servit. Intri pe la un capat, iesi pe la celalalt.
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Implementare Stiva &amp; Coada</div></div>
+        <div class="code-label">Stiva &mdash; PUSH si POP</div>
+        <pre><code>// PUSH: adauga la inceputul listei
+void push(int val) {
+    TIP_NOD *p = (TIP_NOD*) malloc(sizeof(TIP_NOD));
+    p->cheie = val;
+    p->urm = prim;
+    prim = p;
+    if (ultim == NULL) ultim = p;
+}
+
+// POP: sterge de la inceput si returneaza valoarea
+int pop() {
+    if (prim == NULL) return -1; // stiva goala
+    TIP_NOD *p = prim;
+    int val = p->cheie;
+    prim = prim->urm;
+    if (prim == NULL) ultim = NULL;
+    free(p);
+    return val;
+}</code></pre>
+        <div class="code-label" style="margin-top:1rem;">Coada &mdash; Enqueue si Dequeue</div>
+        <pre><code>// ENQUEUE: adauga la sfarsit
+void enqueue(int val) {
+    TIP_NOD *p = (TIP_NOD*) malloc(sizeof(TIP_NOD));
+    p->cheie = val;
+    p->urm = NULL;
+    if (ultim != NULL) ultim->urm = p;
+    else prim = p;
+    ultim = p;
+}
+
+// DEQUEUE: scoate de la inceput (acelasi ca POP!)
+int dequeue() { return pop(); }</code></pre>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-exercise">*</div><div class="section-title">Exercitii din laborator</div></div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">3.4</span><div><strong>Depou cu o singura intrare/iesire (Stiva)</strong><span>Un depou de locomotive cu o linie. Comenzi: intrare(nr), iesire, afisare. Care structura modeleaza corect comportamentul? Implementeaza dispecerizarea.</span></div></li>
+          <li><span class="ex-num">3.5</span><div><strong>Depou cu intrare si iesire opuse (Coada)</strong><span>Aceeasi problema, dar locomotiva intra pe la un capat si iese pe la celalalt. Ce structura se potriveste acum?</span></div></li>
+          <li><span class="ex-num">Bonus</span><div><strong>Verificare paranteze</strong><span>Folosind o stiva, verifica daca un sir de paranteze <code>{[()]}</code> este corect echilibrat.</span></div></li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz1">
+          <div class="quiz-q">Adaugi elementele 1, 2, 3 intr-o stiva. Ce returneaza <code>pop()</code> de 2 ori?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz1')">1, 2</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz1')">3, 2</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz1')">1, 3</button>
+          </div>
+          <div class="quiz-feedback" id="quiz1-fb"></div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(0)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-1" onclick="markDone(1)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(2)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 3 -->
+    <div class="lesson-card" id="lesson-2">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-duration">~40 min</span>
+        </div>
+        <div class="lesson-title">3. Liste Circulare Simplu Inlantuite</div>
+        <div class="lesson-subtitle">Ultimul nod pointeaza inapoi spre primul &mdash; nicio lista nu are capat</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Ce trebuie inteles</div></div>
+        <ul class="concept-list">
+          <li><strong>Ultimul nod &rarr; prim</strong> in loc de NULL &mdash; lista devine un cerc</li>
+          <li><strong>Nu mai exista "ultim"</strong> cu pointer NULL &mdash; conditia de oprire se schimba</li>
+          <li><strong>Traversare:</strong> pornesti de la <code>prim</code>, te opresti cand ajungi din nou la <code>prim</code></li>
+          <li><strong>Utilitate:</strong> planificare round-robin, jocuri (tura urmatorului jucator), buffere circulare</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          <strong>Joc de societate</strong> (Monopoly): jucatorii stau in cerc si trecerea mutei merge mereu "la urmatorul". Nu exista un "ultimul jucator care termina" &mdash; muta se intoarce mereu la primul.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Cod esential</div></div>
+        <div class="code-label">Traversare lista circulara</div>
+        <pre><code>// ATENTIE: conditia de oprire este diferita!
+if (prim != NULL) {
+    TIP_NOD *p = prim;
+    do {
+        printf("%d ", p->cheie);
+        p = p->urm;
+    } while (p != prim); // ne oprim cand am ajuns inapoi la inceput
+}</code></pre>
+        <div class="code-label" style="margin-top:1rem;">Inserare la sfarsit (mentinand circularitatea)</div>
+        <pre><code>void insert_circular(int val) {
+    TIP_NOD *p = (TIP_NOD*) malloc(sizeof(TIP_NOD));
+    p->cheie = val;
+    if (prim == NULL) {
+        prim = p; p->urm = prim; // cerc de un nod
+        return;
+    }
+    // gasim ultimul nod (cel care pointeaza la prim)
+    TIP_NOD *ultim = prim;
+    while (ultim->urm != prim) ultim = ultim->urm;
+    ultim->urm = p;
+    p->urm = prim;
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz2">
+          <div class="quiz-q">De ce nu putem folosi <code>while(p != NULL)</code> la traversarea unei liste circulare?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz2')">Putem, functioneaza la fel</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz2')">Niciun pointer nu e NULL, deci bucla nu se opreste niciodata &mdash; loop infinit</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz2')">NULL nu exista in C</button>
+          </div>
+          <div class="quiz-feedback" id="quiz2-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(1)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-2" onclick="markDone(2)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(3)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 4 -->
+    <div class="lesson-card" id="lesson-3">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-duration">~50 min</span>
+        </div>
+        <div class="lesson-title">4. Liste Dublu Inlantuite</div>
+        <div class="lesson-subtitle">Fiecare nod stie atat ce urmeaza cat si ce precede</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Ce trebuie inteles</div></div>
+        <ul class="concept-list">
+          <li><strong>Doi pointeri per nod:</strong> <code>*urm</code> (spre urmator) + <code>*prec</code> (spre precedent)</li>
+          <li><strong>Avantaj:</strong> poti merge in ambele directii; stergerea e mai simpla (nu ai nevoie de <code>q1</code>)</li>
+          <li><strong>Dezavantaj:</strong> mai multa memorie si mai multi pointeri de actualizat la fiecare operatie</li>
+          <li><strong>La inserare/stergere:</strong> trebuie actualizati ambii pointeri ai vecinilor!</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          Un <strong>tren cu usi pe ambele capete ale vagonului</strong>: poti merge spre locomotiva sau spre coada trenului. Fiecare vagon stie atat care vagon urmeaza cat si care e in spate.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Structura si operatii</div></div>
+        <div class="code-label">Nod cu dublu pointer</div>
+        <pre><code>typedef struct tip_nod {
+    int cheie;
+    struct tip_nod *urm;   // spre urmator
+    struct tip_nod *prec;  // spre precedent
+} TIP_NOD;</code></pre>
+        <div class="code-label" style="margin-top:1rem;">Inserare dupa un nod (4 pointeri de actualizat!)</div>
+        <pre><code>// Inseram nodul NOU dupa nodul Q
+void insert_dupa(TIP_NOD *q, TIP_NOD *nou) {
+    nou->urm = q->urm;
+    nou->prec = q;
+    if (q->urm != NULL) q->urm->prec = nou;
+    else ultim = nou;  // nou e ultimul
+    q->urm = nou;
+}</code></pre>
+        <div class="code-label" style="margin-top:1rem;">Stergere nod (nu mai trebuie q1!)</div>
+        <pre><code>void sterge_nod(TIP_NOD *q) {
+    if (q->prec != NULL) q->prec->urm = q->urm;
+    else prim = q->urm; // stergem primul nod
+    if (q->urm != NULL) q->urm->prec = q->prec;
+    else ultim = q->prec; // stergem ultimul nod
+    free(q);
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz3">
+          <div class="quiz-q">Cati pointeri se modifica la inserarea unui nod in mijlocul unei liste dublu inlantuite (intre noduri existente)?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz3')">2 pointeri</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz3')">3 pointeri</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz3')">4 pointeri</button>
+          </div>
+          <div class="quiz-feedback" id="quiz3-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(2)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-3" onclick="markDone(3)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(4)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 5 -->
+    <div class="lesson-card" id="lesson-4">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-duration">~50 min</span>
+        </div>
+        <div class="lesson-title">5. Arbori &mdash; Concepte Fundamentale</div>
+        <div class="lesson-subtitle">Structuri ierarhice &mdash; de la radacina la frunze</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Terminologie esentiala</div></div>
+        <ul class="concept-list">
+          <li><strong>Radacina (root)</strong> &mdash; nodul de la care porneste totul; nu are parinte</li>
+          <li><strong>Fiu / Copil</strong> &mdash; nod conectat direct sub un alt nod (parinte)</li>
+          <li><strong>Frunza (leaf)</strong> &mdash; nod fara copii</li>
+          <li><strong>Adancime / nivel</strong> &mdash; distanta fata de radacina (radacina e la nivel 0)</li>
+          <li><strong>Inaltimea arborelui</strong> &mdash; adancimea maxima; un arbore cu un singur nod are inaltimea 0</li>
+          <li><strong>Arbore binar</strong> &mdash; fiecare nod are cel mult 2 copii: stanga si dreapta</li>
+          <li><strong>Traversari:</strong> preordine (R-S-D), inordine (S-R-D), postordine (S-D-R)</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          Un <strong>arbore genealogic</strong> inversat: radacina e strabunicul, ramurile se desprind spre copii si nepoti. Sau sistemul de fisiere al unui calculator: <code>/</code> e radacina, folderele sunt noduri interne, fisierele sunt frunze.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Structura nodului + traversare inordine</div></div>
+        <pre><code>typedef struct nod {
+    int cheie;
+    struct nod *stang;  // copil stanga
+    struct nod *drept;  // copil dreapta
+} NOD;
+
+// Traversare INORDINE: stanga -> radacina -> dreapta
+// Rezultat: valorile in ordine crescatoare (pentru BST!)
+void inordine(NOD *rad) {
+    if (rad == NULL) return;
+    inordine(rad->stang);
+    printf("%d ", rad->cheie);
+    inordine(rad->drept);
+}
+
+// Traversare PREORDINE: radacina -> stanga -> dreapta
+void preordine(NOD *rad) {
+    if (rad == NULL) return;
+    printf("%d ", rad->cheie);
+    preordine(rad->stang);
+    preordine(rad->drept);
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz4">
+          <div class="quiz-q">Traversarea <strong>inordine</strong> a unui arbore binar de cautare produce elementele in ce ordine?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz4')">Ordine aleatorie</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz4')">Ordine crescatoare</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz4')">Ordine descrescatoare</button>
+          </div>
+          <div class="quiz-feedback" id="quiz4-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(3)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-4" onclick="markDone(4)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(5)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 6 -->
+    <div class="lesson-card" id="lesson-5">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-practice">Exercitii</span>
+          <span class="badge badge-duration">~60 min</span>
+        </div>
+        <div class="lesson-title">6. Arbori Binari de Cautare (BST)</div>
+        <div class="lesson-subtitle">Proprietatea BST: stanga &lt; radacina &lt; dreapta, la orice nivel</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Proprietatea BST</div></div>
+        <ul class="concept-list">
+          <li><strong>Pentru orice nod X:</strong> toti din subarborele stang sunt mai mici, toti din dreapta sunt mai mari</li>
+          <li><strong>Cautare eficienta:</strong> O(log n) in caz mediu &mdash; la fiecare pas eliminam jumatate din arbore</li>
+          <li><strong>Inserare:</strong> cobori arborele pana gasesti pozitia corecta (NULL), creezi nodul acolo</li>
+          <li><strong>Stergerea</strong> are 3 cazuri: nod frunza, nod cu un copil, nod cu doi copii (inlocuiesti cu succesorul inordine)</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          <strong>Joc de ghicit numarul</strong>: gandul unui numar 1-100. La fiecare raspuns "mai mic" mergi la stanga, "mai mare" la dreapta. Un BST balansatat face exact asta &mdash; in 7 pasi gasesti orice din 100 de elemente.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Inserare si cautare BST</div></div>
+        <pre><code>// Inserare recursiva in BST
+NOD* insert_bst(NOD *rad, int val) {
+    if (rad == NULL) {
+        NOD *nou = (NOD*) malloc(sizeof(NOD));
+        nou->cheie = val;
+        nou->stang = nou->drept = NULL;
+        return nou;
+    }
+    if (val < rad->cheie)
+        rad->stang = insert_bst(rad->stang, val);
+    else if (val > rad->cheie)
+        rad->drept = insert_bst(rad->drept, val);
+    // val == rad->cheie: duplicat, ignoram
+    return rad;
+}
+
+// Cautare in BST
+NOD* cauta_bst(NOD *rad, int key) {
+    if (rad == NULL || rad->cheie == key) return rad;
+    if (key < rad->cheie) return cauta_bst(rad->stang, key);
+    return cauta_bst(rad->drept, key);
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-exercise">*</div><div class="section-title">Exercitii</div></div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">Lab</span><div><strong>Construieste un BST</strong><span>Insereaza valorile 5, 3, 7, 1, 4, 6, 9. Deseneaza arborele rezultat pe hartie. Ce obtii din traversarea inordine?</span></div></li>
+          <li><span class="ex-num">Lab</span><div><strong>Minim si maxim</strong><span>Implementeaza functii care gasesc minimul (merge mereu la stanga) si maximul (merge mereu la dreapta) dintr-un BST.</span></div></li>
+          <li><span class="ex-num">Bonus</span><div><strong>Inaltimea arborelui</strong><span>Scrie o functie recursiva care returneaza inaltimea unui arbore binar.</span></div></li>
+        </ul>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(4)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-5" onclick="markDone(5)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(6)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 7 -->
+    <div class="lesson-card" id="lesson-6">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-duration">~45 min</span>
+        </div>
+        <div class="lesson-title">7. Traversari BST in profunzime</div>
+        <div class="lesson-subtitle">Preordine, Inordine, Postordine &mdash; cand folosesti fiecare?</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Cele 3 traversari &mdash; comparatie</div></div>
+        <ul class="concept-list">
+          <li><strong>Inordine (S-R-D):</strong> stanga, radacina, dreapta &rarr; produce valori sortate crescator. Util: afisare sortata, copiere BST</li>
+          <li><strong>Preordine (R-S-D):</strong> radacina, stanga, dreapta &rarr; util pentru serializare/reconstructie arbore</li>
+          <li><strong>Postordine (S-D-R):</strong> stanga, dreapta, radacina &rarr; util pentru stergerea intregului arbore (stergi copiii inainte de parinte)</li>
+          <li><strong>Toate sunt O(n)</strong> &mdash; vizitezi fiecare nod exact o data</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Exemplu concret</div></div>
+        <pre><code>// Arborele:       5
+//                / \
+//               3   7
+//              / \
+//             1   4
+
+// Inordine:   1 3 4 5 7  (sortat!)
+// Preordine:  5 3 1 4 7  (radacina prima)
+// Postordine: 1 4 3 7 5  (radacina ultima)
+
+// Stergere arbore (postordine - stergi copiii inainte de parinte)
+void sterge_arbore(NOD *rad) {
+    if (rad == NULL) return;
+    sterge_arbore(rad->stang);
+    sterge_arbore(rad->drept);
+    free(rad); // acum e sigur sa stergi parintele
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz6">
+          <div class="quiz-q">De ce folosim traversarea <strong>postordine</strong> la stergerea unui arbore si nu preordine?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz6')">Nu conteaza ordinea la stergere</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz6')">Daca stergem parintele primul (preordine), pierdem pointerii spre copii si avem memory leak</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz6')">Postordine e mai rapida</button>
+          </div>
+          <div class="quiz-feedback" id="quiz6-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(5)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-6" onclick="markDone(6)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(7)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 8 -->
+    <div class="lesson-card" id="lesson-7">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-duration">~50 min</span>
+        </div>
+        <div class="lesson-title">8. Reprezentarea Grafurilor</div>
+        <div class="lesson-subtitle">Matrice de adiacenta vs. liste de adiacenta &mdash; cand ce alegi</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Ce este un graf?</div></div>
+        <ul class="concept-list">
+          <li><strong>Graf G = (V, E)</strong> &mdash; V = multimea varfurilor, E = multimea muchiilor (conexiunilor)</li>
+          <li><strong>Neorientat:</strong> muchia (u,v) = muchia (v,u) &mdash; legatura merge in ambele sensuri</li>
+          <li><strong>Orientat (digraf):</strong> (u,v) &ne; (v,u) &mdash; sageata cu directie</li>
+          <li><strong>Matrice de adiacenta:</strong> A[i][j]=1 daca exista muchia (i,j). Spatiu O(V&sup2;), acces O(1)</li>
+          <li><strong>Liste de adiacenta:</strong> pentru fiecare varf, o lista cu vecinii. Spatiu O(V+E), eficient pentru grafuri rare</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          <strong>Reteaua de prieteni</strong>: fiecare persoana = varf, fiecare prietenie = muchie. O retea de 1000 de persoane cu cate 50 de prieteni fiecare = 50000 muchii, mult mai putin decat 1000&sup2;=1.000.000 (deci liste de adiacenta sunt mai bune decat matricea).
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Matrice de adiacenta</div></div>
+        <pre><code>#define MAX 100
+int A[MAX][MAX]; // A[i][j] = 1 daca exista muchia i->j
+int n;           // numarul de varfuri
+
+// Adauga muchia (i, j) intr-un graf neorientat
+void adauga_muchie(int i, int j) {
+    A[i][j] = 1;
+    A[j][i] = 1; // pentru graf neorientat
+}
+
+// Verifica daca (i,j) exista: O(1)
+int are_muchie(int i, int j) { return A[i][j]; }
+
+// Afiseaza vecinii lui i: O(V) - parcurge toata linia
+void vecini(int i) {
+    for (int j = 0; j < n; j++)
+        if (A[i][j]) printf("%d ", j);
+}</code></pre>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(6)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-7" onclick="markDone(7)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(8)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 9 -->
+    <div class="lesson-card" id="lesson-8">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-practice">Exercitii</span>
+          <span class="badge badge-duration">~60 min</span>
+        </div>
+        <div class="lesson-title">9. BFS &amp; DFS &mdash; Parcurgerea Grafurilor</div>
+        <div class="lesson-subtitle">Cum explorezi sistematic un graf fara sa te pierzi sau sa repeti noduri</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">BFS vs DFS</div></div>
+        <ul class="concept-list">
+          <li><strong>BFS (Breadth-First Search)</strong> &mdash; parcurge pe niveluri, foloseste o <strong>coada</strong>. Gaseste cel mai scurt drum (noduri)</li>
+          <li><strong>DFS (Depth-First Search)</strong> &mdash; se adanceste cat poate pe un drum, foloseste o <strong>stiva</strong> (sau recursivitate)</li>
+          <li><strong>Vectorul vizitat[]</strong> &mdash; esential! Marchezi nodul vizitat ca sa nu-l procesezi din nou</li>
+          <li><strong>BFS util pentru:</strong> cel mai scurt drum, componente conexe</li>
+          <li><strong>DFS util pentru:</strong> sortare topologica, detectare cicluri, componente tare conexe</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          <strong>BFS</strong> = explorezi o cladire etaj cu etaj: termini complet etajul 1 inainte sa urci la 2.<br><br>
+          <strong>DFS</strong> = explorezi o cladire mergand cat de adanc poti pe un coridor, apoi te intorci si iei alt coridor.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">BFS iterativ + DFS recursiv</div></div>
+        <pre><code>int vizitat[MAX] = {0};
+int coada[MAX]; int front = 0, back = 0;
+
+// BFS pornind din nodul 's'
+void bfs(int s) {
+    vizitat[s] = 1;
+    coada[back++] = s;
+    while (front < back) {
+        int v = coada[front++];
+        printf("%d ", v);
+        for (int j = 0; j < n; j++) {
+            if (A[v][j] && !vizitat[j]) {
+                vizitat[j] = 1;
+                coada[back++] = j;
+            }
+        }
+    }
+}
+
+// DFS recursiv pornind din nodul 'v'
+void dfs(int v) {
+    vizitat[v] = 1;
+    printf("%d ", v);
+    for (int j = 0; j < n; j++)
+        if (A[v][j] && !vizitat[j])
+            dfs(j);
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-exercise">*</div><div class="section-title">Exercitii</div></div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">Lab</span><div><strong>Componente conexe</strong><span>Un graf poate fi format din mai multe "insule" neconectate. Scrie un program care numara cate componente conexe are un graf neorientat.</span></div></li>
+          <li><span class="ex-num">Lab</span><div><strong>Drum intre doua noduri</strong><span>Folosind BFS sau DFS, determina daca exista un drum intre nodul A si nodul B. Afiseaza drumul.</span></div></li>
+        </ul>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(7)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-8" onclick="markDone(8)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(9)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 10 -->
+    <div class="lesson-card" id="lesson-9">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-duration">~50 min</span>
+        </div>
+        <div class="lesson-title">10. Tabele de Dispersie (Hash Tables)</div>
+        <div class="lesson-subtitle">Acces in O(1) mediu &mdash; mapezi chei pe pozitii printr-o functie de hash</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Concepte cheie</div></div>
+        <ul class="concept-list">
+          <li><strong>Functia de dispersie h(k)</strong> &mdash; transforma o cheie k intr-un index din tablou: <code>h(k) = k % m</code></li>
+          <li><strong>Coliziune</strong> &mdash; doua chei diferite produc acelasi index. Inevitabila! Trebuie tratata</li>
+          <li><strong>Inlantuire (chaining)</strong> &mdash; fiecare slot din tablou e o lista; coliziunile se adauga in acea lista</li>
+          <li><strong>Adresare deschisa</strong> &mdash; daca slotul e ocupat, cauti alt slot liber (sondare liniara, patratica)</li>
+          <li><strong>Factor de incarcare &alpha; = n/m</strong> &mdash; cate elemente per slot in medie; daca &alpha; &gt; 0.7, performanta scade</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogie</div></div>
+        <div class="analogy-box">
+          <strong>Registrul unei biblioteci</strong>: cartile sunt sortate dupa prima litera a titlului. "A" &rarr; raftul 0, "B" &rarr; raftul 1 etc. Functia de hash este indexarea dupa litera. Coliziunea = doua carti cu acelasi raft (inlantuire = pui ambele pe acelasi raft, una dupa alta).
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">Hash cu inlantuire</div></div>
+        <pre><code>#define M 11  // marimea tabelului (numar prim recomandat)
+
+typedef struct nod_hash {
+    int cheie;
+    struct nod_hash *urm;
+} NOD_HASH;
+
+NOD_HASH *T[M] = {NULL}; // tabloul de pointeri
+
+int hash(int k) { return k % M; }
+
+void insert_hash(int k) {
+    int h = hash(k);
+    NOD_HASH *nou = malloc(sizeof(NOD_HASH));
+    nou->cheie = k;
+    nou->urm = T[h]; // inserare la inceputul listei
+    T[h] = nou;
+}
+
+int cauta_hash(int k) {
+    int h = hash(k);
+    NOD_HASH *p = T[h];
+    while (p) {
+        if (p->cheie == k) return 1; // gasit
+        p = p->urm;
+    }
+    return 0; // negasit
+}</code></pre>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(8)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-9" onclick="markDone(9)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(10)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 11 -->
+    <div class="lesson-card" id="lesson-10">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-duration">~60 min</span>
+        </div>
+        <div class="lesson-title">11. Divide et Impera &amp; Greedy</div>
+        <div class="lesson-subtitle">Doua paradigme de gandire algoritmica fundamentale</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Divide et Impera</div></div>
+        <ul class="concept-list">
+          <li><strong>Principiu:</strong> imparti problema in subprobleme mai mici, rezolvi recursiv, combini rezultatele</li>
+          <li><strong>3 pasi:</strong> Divide (imparte), Conquer (rezolva recursiv), Combine (combina)</li>
+          <li><strong>Exemple clasice:</strong> MergeSort, QuickSort, cautare binara, inmultire Strassen</li>
+          <li><strong>Conditie de oprire:</strong> cazul de baza &mdash; cand problema e suficient de mica pentru a fi rezolvata direct</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Greedy (Lacom)</div></div>
+        <ul class="concept-list">
+          <li><strong>Principiu:</strong> la fiecare pas alegi optiunea LOCAL optima, sperand ca duce la solutia global optima</li>
+          <li><strong>Nu functioneaza mereu!</strong> Trebuie demonstrat ca strategia greedy e corecta pentru problema data</li>
+          <li><strong>Exemple clasice:</strong> algoritmul lui Kruskal, Dijkstra, problema rucsacului fractionat, selectia activitatilor</li>
+          <li><strong>Comparatie cu DP:</strong> greedy nu reconsiders deciziile; programare dinamica exploreaza toate variantele</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-analogy">?</div><div class="section-title">Analogii</div></div>
+        <div class="analogy-box">
+          <strong>Divide et Impera</strong> = sortezi un teanc de hartii impartindu-l in jumatati, sortand fiecare jumatate separat, apoi combinand.<br><br>
+          <strong>Greedy</strong> = la o casa de marcat, dai restul cu numarul MINIM de monede &mdash; mereu alegi cea mai mare moneda posibila. Functioneaza cu sistemul monetar real, dar nu cu orice sistem de monede!
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Mini Quiz</div></div>
+        <div class="quiz-container" id="quiz10">
+          <div class="quiz-q">Cautarea binara este un exemplu de ce paradigma?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz10')">Greedy</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz10')">Divide et Impera</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz10')">Programare dinamica</button>
+          </div>
+          <div class="quiz-feedback" id="quiz10-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(9)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-10" onclick="markDone(10)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" onclick="go(11)">Urmator &rarr;</button>
+      </div>
+    </div>
+
+    <!-- LECTIA 12 -->
+    <div class="lesson-card" id="lesson-11">
+      <div class="lesson-header">
+        <div class="lesson-meta">
+          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-code">Cod C</span>
+          <span class="badge badge-practice">Exercitii</span>
+          <span class="badge badge-duration">~60 min</span>
+        </div>
+        <div class="lesson-title">12. Algoritmi Fundamentali de Sortare</div>
+        <div class="lesson-subtitle">Bubble, Selection, Insertion, MergeSort, QuickSort &mdash; complexitate si cand alegi ce</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-concept">!</div><div class="section-title">Comparatie algoritmi</div></div>
+        <ul class="concept-list">
+          <li><strong>Bubble Sort O(n&sup2;)</strong> &mdash; compara si schimba perechi adiacente; simplu dar lent. Bun pentru demonstratii</li>
+          <li><strong>Selection Sort O(n&sup2;)</strong> &mdash; gaseste minimul, il pune la locul lui, repeat. Mai putine swap-uri decat Bubble</li>
+          <li><strong>Insertion Sort O(n&sup2;)</strong> &mdash; construiesti sortarea incrementand; eficient pentru date aproape sortate</li>
+          <li><strong>MergeSort O(n log n)</strong> &mdash; divide et impera; stabil; necesita memorie suplimentara O(n)</li>
+          <li><strong>QuickSort O(n log n) mediu</strong> &mdash; pivot + partitionare; in-place; cel mai rapid in practica; O(n&sup2;) worst case</li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-code">&gt;</div><div class="section-title">QuickSort &mdash; cel mai important</div></div>
+        <pre><code>void quicksort(int a[], int stg, int dr) {
+    if (stg >= dr) return; // caz de baza
+
+    int pivot = a[dr]; // alegem ultimul element ca pivot
+    int i = stg - 1;
+
+    // Partitionare: elementele < pivot la stanga
+    for (int j = stg; j < dr; j++) {
+        if (a[j] <= pivot) {
+            i++;
+            // swap a[i] si a[j]
+            int tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+    }
+    // punem pivotul la locul lui
+    int tmp = a[i+1]; a[i+1] = a[dr]; a[dr] = tmp;
+    int p = i + 1; // pozitia finala a pivotului
+
+    quicksort(a, stg, p - 1); // sorteaza stanga
+    quicksort(a, p + 1, dr);  // sorteaza dreapta
+}</code></pre>
+        <div class="code-label" style="margin-top:1rem;">MergeSort &mdash; stabil si O(n log n) garantat</div>
+        <pre><code>void merge(int a[], int stg, int mij, int dr) {
+    int n1 = mij - stg + 1, n2 = dr - mij;
+    int L[n1], R[n2];
+    for (int i = 0; i < n1; i++) L[i] = a[stg + i];
+    for (int j = 0; j < n2; j++) R[j] = a[mij + 1 + j];
+    int i = 0, j = 0, k = stg;
+    while (i < n1 && j < n2)
+        a[k++] = (L[i] <= R[j]) ? L[i++] : R[j++];
+    while (i < n1) a[k++] = L[i++];
+    while (j < n2) a[k++] = R[j++];
+}
+
+void mergesort(int a[], int stg, int dr) {
+    if (stg < dr) {
+        int mij = (stg + dr) / 2;
+        mergesort(a, stg, mij);
+        mergesort(a, mij + 1, dr);
+        merge(a, stg, mij, dr);
+    }
+}</code></pre>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-exercise">*</div><div class="section-title">Exercitii finale</div></div>
+        <ul class="exercise-list">
+          <li><span class="ex-num">Lab</span><div><strong>Implementeaza si compara</strong><span>Implementeaza Bubble Sort si QuickSort. Testeaza pe un vector de 10.000 elemente aleatorii. Numara comparatiile. Ce observi?</span></div></li>
+          <li><span class="ex-num">Lab</span><div><strong>Sortare pe structuri</strong><span>Ai o lista de studenti cu (nume, nota). Sorteaza dupa nota descrescator, la note egale dupa nume alfabetic.</span></div></li>
+          <li><span class="ex-num">Bonus</span><div><strong>Cand e Insertion Sort mai bun decat QuickSort?</strong><span>Testeaza pe vectori aproape sortati (1-2 elemente deplasate). Argumenteaza teoretic de ce Insertion e O(n) pentru date aproape sortate.</span></div></li>
+        </ul>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-icon icon-quiz">?</div><div class="section-title">Quiz Final</div></div>
+        <div class="quiz-container" id="quiz11">
+          <div class="quiz-q">QuickSort are worst case O(n&sup2;). Cand se intampla asta?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz11')">Cand vectorul are elemente duplicate</button>
+            <button class="quiz-opt" onclick="answer(this,'correct','quiz11')">Cand vectorul este deja sortat si alegem mereu primul/ultimul element ca pivot</button>
+            <button class="quiz-opt" onclick="answer(this,'wrong','quiz11')">Cand vectorul are numar impar de elemente</button>
+          </div>
+          <div class="quiz-feedback" id="quiz11-fb"></div>
+        </div>
+      </div>
+      <div class="nav-footer">
+        <button class="nav-btn" onclick="go(10)">&larr; Anterior</button>
+        <button class="mark-done-btn" id="done-11" onclick="markDone(11)">&#10003; Marcheaza ca terminat</button>
+        <button class="nav-btn primary" disabled>&#10003; Plan complet!</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let current = 0;
+  const total = 12;
+  const done = new Array(total).fill(false);
+
+  const explanations = {
+    'quiz0': 'Fara actualizarea lui <code>prim</code>, restul listei devine inaccesibil &mdash; memory leak garantat si comportament nedefinit.',
+    'quiz1': 'Stiva e LIFO: ultimul intrat (3) iese primul, apoi 2.',
+    'quiz2': 'Fiecare nod pointeaza spre un alt nod valid (niciodata NULL), deci conditia <code>p != NULL</code> nu devine niciodata falsa.',
+    'quiz3': 'Nodul nou primeste 2 pointeri (spre predecessor si spre succesor), iar cei 2 vecini trebuie actualizati fiecare cu cate 1 pointer. Total: 4.',
+    'quiz4': 'Proprietatea BST + inordine (stanga inainte de radacina) garanteaza afisarea in ordine crescatoare.',
+    'quiz6': 'La preordine stergem parintele inainte de copii, pierzand pointerii spre acestia &mdash; nu ii mai putem elibera.',
+    'quiz10': 'Cautarea binara imparte problema in jumatate la fiecare pas &mdash; clasic Divide et Impera.',
+    'quiz11': 'Pe un vector sortat cu pivot = ultimul element, fiecare partitionare produce o jumatate de dimensiune 0 si una de n-1 &rarr; n apeluri &rarr; O(n&sup2;).'
+  };
+
+  function answer(btn, type, quizId) {
+    const container = document.getElementById(quizId);
+    const opts = container.querySelectorAll('.quiz-opt');
+    opts.forEach(o => o.disabled = true);
+    btn.classList.add(type);
+    const fb = document.getElementById(quizId + '-fb');
+    fb.innerHTML = (type === 'correct' ? '&#10003; Corect! ' : '&#10007; Incorect. ') + (explanations[quizId] || '');
+    fb.className = 'quiz-feedback show ' + (type === 'correct' ? 'ok' : 'nok');
+  }
+
+  function go(idx) {
+    document.getElementById('lesson-' + current).classList.remove('active');
+    document.querySelectorAll('.lesson-btn')[current].classList.remove('active');
+    current = idx;
+    document.getElementById('lesson-' + current).classList.add('active');
+    document.querySelectorAll('.lesson-btn')[current].classList.add('active');
+    document.getElementById('mainContent').scrollTop = 0;
+  }
+
+  function markDone(idx) {
+    done[idx] = true;
+    const btn = document.getElementById('done-' + idx);
+    btn.classList.add('marked');
+    btn.textContent = '&#10003; Terminat';
+    const chk = document.getElementById('chk' + idx);
+    chk.textContent = '\u2713';
+    document.querySelectorAll('.lesson-btn')[idx].classList.add('done');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count = done.filter(Boolean).length;
+    const pct = Math.round(count / total * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = count + ' / ' + total + ' lectii';
+  }
+</script>
+</body>
+</html>
